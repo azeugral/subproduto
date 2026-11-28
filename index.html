@@ -10,13 +10,14 @@
 <meta property="og:description" content="não existe moldura te separando. você tá dentro.">
 <meta property="og:image" content="img/x/tela.webp">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#EFEBE3">
+<meta name="theme-color" content="#FF2C2C">
 <link rel="icon" href="img/fav64.png" type="image/png">
 <link rel="apple-touch-icon" href="img/fav180.png">
 <script>document.documentElement.className+=" js"</script>
 <link rel="preload" href="fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="img/x/tela.webp" as="image" media="(min-width:700px)">
-<link rel="preload" href="img/x/tela-m.webp" as="image" media="(max-width:699px)">
+<link rel="preload" href="img/h/cangaceiro.webp" as="image">
+<link rel="preload" href="img/h/tela.webp" as="image">
+<link rel="preload" href="img/h/pele.webp" as="image">
 <link rel="stylesheet" href="s.css">
 </head>
 <body>
@@ -33,18 +34,14 @@
 <section class="hero" aria-label="Subproduto">
   <img class="orn orn-hero orn-l" src="img/orn/arvore.webp" alt="" aria-hidden="true">
   <img class="orn orn-hero orn-r" src="img/orn/arvore.webp" alt="" aria-hidden="true">
-  <div class="stage">
-    <figure class="tela" id="tela">
-      <picture>
-        <source media="(max-width:699px)" srcset="img/x/tela-m.webp">
-        <img src="img/x/tela.webp" alt="Pintura do Subproduto: homem de rosto vermelho com a mão aberta, sol, escada e cachorro sobre fundo amarelo e vermelho" width="1414" height="1580" fetchpriority="high" decoding="sync">
-      </picture>
-    </figure>
-  </div>
-  <div class="hero-txt">
-    <h1>SUBPRODUTO</h1>
+  <div class="cartaz">
+    <h1 class="nome"><span>SUB</span><span>PRODUTO</span></h1>
+    <div class="cola">
+      <figure class="p p-tela"><img src="img/h/tela.webp" alt="Pintura do Subproduto em pano: homem de rosto vermelho com a mão aberta" width="760" height="849"><figcaption>na tela</figcaption></figure>
+      <figure class="p p-pele"><img src="img/h/pele.webp" alt="Tatuagem do cangaceiro de óculos escuros na canela" width="760" height="912"><figcaption>na pele</figcaption></figure>
+      <figure class="p p-papel"><img src="img/h/cangaceiro.webp" alt="Desenho do cangaceiro de óculos escuros e chapéu de estrelas" width="900" height="921"><figcaption>no papel</figcaption></figure>
+    </div>
     <p class="mote">não existe moldura te separando. você tá dentro.</p>
-    <p class="hero-sub">Pintura e tatuagem em Manaus</p>
     <div class="btns">
       <a class="bt bt-red" href="#marcar">Marcar tattoo</a>
       <a class="bt" href="#quadros">Ver os quadros</a>
