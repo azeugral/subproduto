@@ -8,58 +8,61 @@
   var q=new URLSearchParams(location.search);
   if(q.has('p')&&document.getAnimations){var t=+q.get('p')*1000;requestAnimationFrame(function(){document.getAnimations().forEach(function(a){a.pause();a.currentTime=t})})}
 
-  /* ---------- dados ---------- */
-  var Q=[];for(var i=1;i<=19;i++)Q.push({s:'img/q/'+pad(i)+'.webp',g:'img/g/q'+pad(i)+'.webp',a:'Quadro do Subproduto, obra '+i});
-  var cat={cor:[1,2,3,5,6,8],traco:[4,9,13,22]};
-  var T=[];for(i=1;i<=22;i++){var c=cat.cor.indexOf(i)>-1?'cor':cat.traco.indexOf(i)>-1?'traco':'bw';T.push({s:'img/t/'+pad(i)+'.webp',g:'img/g/t'+pad(i)+'.webp',c:c,a:'Tatuagem do Subproduto, '+(c=='cor'?'colorida':c=='bw'?'blackwork':'traço')})}
-  var D=[1,3,4,5,6,7,8,9,11,13,14,15];
+  /* ---------- catálogo ----------
+     Para atualizar: cada obra é uma linha.
+     i = número da imagem (img/q/NN.webp e img/g/qNN.webp)
+     t = título · m = técnica e medida · s = situação (disponivel, indisponivel, leiloada, exposicao ou vazio) · d = descrição curta */
+  var O=[
+    {i:2, t:'Orí', m:'Acrílica sobre tela · 95 × 65 cm', s:'disponivel', d:'Pai, permite que assim te chame.'},
+    {i:3, t:'Visão do Justo', m:'Coleção banda das almas', s:'exposicao', d:'Uma visão sobre o despertar e os arrepios que enxergar o invisível causa.'},
+    {i:5, t:'Todo menino é um rei', m:'Acrílica sobre tela · 100 × 80 cm', s:'', d:'Inspirado no preto-velho quando criança, menino novo.'},
+    {i:1, t:'Esú do interior do nordeste', m:'Acrílica sobre tela · 90 × 90 cm', s:'', d:''},
+    {i:4, t:'Ogum em seu cavalo brinca', m:'Acrílica sobre tela', s:'indisponivel', d:''},
+    {i:15,t:'Carrega o peso da dor', m:'Tinta e escultura sobre tela · 140 × 60 cm', s:'', d:'Como se portasse medalhas. Feita para a exposição Amazônia Preta.'},
+    {i:8, t:'Valor 2,99R$', m:'1 × 1 m', s:'', d:''},
+    {i:10,t:'Meu candidatô é macaco de imitação', m:'Acrílica sobre tela · 70 × 70 cm', s:'', d:''},
+    {i:11,t:'Poeta de aço', m:'50 × 70 cm', s:'indisponivel', d:'Vivendo de poesia programada.'},
+    {i:13,t:'Sou burro e quero comer capim', m:'Pastel oleoso e acrílica fluorescente · 50 × 40 cm', s:'', d:'Mula com cabeça, primo da mula sem cabeça.'},
+    {i:14,t:'Fruto da imaginação', m:'Nuvens sobre a tela · 50 × 40 cm', s:'', d:'O céu bagunçado me mostrou como as nuvens podem ser o que quiser.'},
+    {i:17,t:'Carta ao capitão', m:'', s:'', d:''},
+    {i:12,t:'Cerebelo a vinagrete', m:'', s:'leiloada', d:''},
+    {i:18,t:'Incriado', m:'', s:'', d:''},
+    {i:9, t:'Deus se faz homem', m:'Coleção de A4', s:'', d:'Homem se faz criança. Criança se faz Deus.'},
+    {i:7, t:'', m:'', s:'', d:''},
+    {i:16,t:'', m:'', s:'', d:''},
+    {i:19,t:'', m:'', s:'', d:''}
+  ];
+  var ST={disponivel:'Disponível',indisponivel:'Indisponível',leiloada:'Leiloada',exposicao:'Em exposição'};
+  O.forEach(function(o,k){o.n='Nº '+pad(k+1);o.nome=o.t;o.a=(o.t||'Obra '+o.n)+', do Subproduto'});
 
   var io='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('vis');io.unobserve(e.target)}})},{rootMargin:'0px 0px -6% 0px'}):null;
   function rv(el){if(!io)return;el.classList.add('rv');io.observe(el)}
 
-  function fig(it,k,idx){
-    var f=document.createElement('figure');f.className='it';f.tabIndex=0;f.setAttribute('role','button');f.setAttribute('aria-label','Ampliar: '+it.a);
-    var im=new Image();im.src=it.s;im.alt=it.a;im.width=720;im.height=900;im.decoding='async';f.appendChild(im);
-    f.addEventListener('click',function(){abre(k,idx)});
-    f.addEventListener('keydown',function(e){if(e.key=='Enter'||e.key==' '){e.preventDefault();abre(k,idx)}});
-    return f;
-  }
-  var gq=$('[data-grid=q]'),gt=$('[data-grid=t]'),gd=$('[data-grid=d]');
-  var lim=+gq.getAttribute('data-mais');
-  Q.forEach(function(it,i){var f=fig(it,'q',i);if(i>=lim)f.hidden=true;gq.appendChild(f);rv(f)});
-  var bm=$('[data-mais-btn=q]');
-  bm.addEventListener('click',function(){$$('.it',gq).forEach(function(f){f.hidden=false});bm.hidden=true});
-  T.forEach(function(it,i){var f=fig(it,'t',i);f.dataset.c=it.c;gt.appendChild(f);rv(f)});
-  D.forEach(function(n,i){
-    var w=document.createElement('div');w.className='disp';
-    var f=document.createElement('figure');f.className='it';
-    var im=new Image();im.src='img/d/'+pad(n)+'.webp';im.alt='Desenho disponível nº '+(i+1);im.width=720;im.height=900;f.appendChild(im);
-    var b=document.createElement('button');b.type='button';b.className='bt';b.textContent='Quero este';
-    b.addEventListener('click',function(){preenche('Disponível','Quero o disponível nº '+(i+1)+' do site.')});
-    w.appendChild(f);w.appendChild(b);gd.appendChild(w);rv(w);
+  var cat=$('[data-cat]'),sel=$('#f-obra');
+  O.forEach(function(o,k){
+    var a=document.createElement('article');a.className='ob';
+    var f=document.createElement('figure');f.className='it';f.tabIndex=0;f.setAttribute('role','button');f.setAttribute('aria-label','Ver ficha: '+o.a);
+    var im=new Image();im.src='img/q/'+pad(o.i)+'.webp';im.alt=o.a;im.width=720;im.height=900;im.decoding='async';f.appendChild(im);
+    if(o.s){var b=document.createElement('span');b.className='st st-'+o.s;b.textContent=ST[o.s];f.appendChild(b)}
+    f.addEventListener('click',function(){abre(k)});
+    f.addEventListener('keydown',function(e){if(e.key=='Enter'||e.key==' '){e.preventDefault();abre(k)}});
+    var c=document.createElement('div');c.className='ficha';
+    c.innerHTML='<p class="num"></p><h3></h3><p class="tec"></p>';
+    $('.num',c).textContent=o.n;if(o.t)$('h3',c).textContent=o.t;else $('h3',c).remove();
+    if(o.m)$('.tec',c).textContent=o.m;else $('.tec',c).remove();
+    a.appendChild(f);a.appendChild(c);cat.appendChild(a);rv(a);
+    var op=document.createElement('option');op.value=o.n+(o.t?' · '+o.t:'');op.textContent=op.value;sel.appendChild(op);
   });
 
-  /* filtros */
-  $$('.filtros .ch').forEach(function(b){b.addEventListener('click',function(){
-    $$('.filtros .ch').forEach(function(x){x.classList.toggle('on',x===b)});
-    var f=b.getAttribute('data-f');
-    $$('.it',gt).forEach(function(it){it.hidden=!(f=='*'||it.dataset.c==f)});
-  })});
-
   /* ---------- lightbox ---------- */
-  var lb=$('#lb'),lbi=$('img',lb),cur={k:null,i:0};
-  function lista(k){
-    if(k=='q')return Q;
-    return T.filter(function(t,i){return !$$('.it',gt)[i].hidden});
-  }
-  function mostra(){var L=lista(cur.k),it=L[cur.i];lbi.src=it.g;lbi.alt=it.a;$('.lb-q',lb).textContent=cur.k=='q'?'Quero um quadro assim':'Quero uma assim'}
-  function abre(k,idx){
-    cur.k=k;
-    if(k=='t'){var vis=$$('.it',gt).filter(function(x){return !x.hidden});cur.i=vis.indexOf($$('.it',gt)[idx]);if(cur.i<0)cur.i=0}else cur.i=idx;
-    mostra();lb.hidden=false;document.body.style.overflow='hidden';$('.lb-x',lb).focus();
-  }
+  var lb=$('#lb'),lbi=$('img',lb),cur=0;
+  function mostra(){var o=O[cur];lbi.src='img/g/q'+pad(o.i)+'.webp';lbi.alt=o.a;
+    $('.lb-t',lb).textContent=[o.n,o.t,o.s?ST[o.s]:''].filter(Boolean).join(' · ');
+    $('.lb-d',lb).textContent=[o.m,o.d].filter(Boolean).join(' · ');
+    var qb=$('.lb-q',lb);qb.hidden=(o.s=='indisponivel'||o.s=='leiloada');}
+  function abre(k){cur=k;mostra();lb.hidden=false;document.body.style.overflow='hidden';$('.lb-x',lb).focus()}
   function fecha(){lb.hidden=true;document.body.style.overflow=''}
-  function passo(d){var n=lista(cur.k).length;cur.i=(cur.i+d+n)%n;mostra()}
+  function passo(d){var n=O.length;cur=(cur+d+n)%n;mostra()}
   $('.lb-x',lb).addEventListener('click',fecha);
   $('.lb-p',lb).addEventListener('click',function(){passo(-1)});
   $('.lb-n',lb).addEventListener('click',function(){passo(1)});
@@ -67,40 +70,34 @@
   document.addEventListener('keydown',function(e){if(lb.hidden)return;if(e.key=='Escape')fecha();if(e.key=='ArrowLeft')passo(-1);if(e.key=='ArrowRight')passo(1)});
   var x0=null;lb.addEventListener('touchstart',function(e){x0=e.touches[0].clientX},{passive:true});
   lb.addEventListener('touchend',function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>50)passo(dx<0?1:-1);x0=null});
-  $('.lb-q',lb).addEventListener('click',function(){
-    var L=lista(cur.k),it=L[cur.i];fecha();
-    if(cur.k=='q'){preenche('Quadro sob encomenda','Quero um quadro como a obra '+(Q.indexOf(it)+1)+' do site.')}
-    else{var tema=it.c=='cor'?'Tattoo colorida':it.c=='bw'?'Blackwork':'Traço';preenche(tema,'Quero uma tattoo como a nº '+(T.indexOf(it)+1)+' do portfólio.')}
-  });
+  $('.lb-q',lb).addEventListener('click',function(){var o=O[cur];fecha();preenche('Comprar uma obra',o.n+(o.t?' · '+o.t:''))});
 
   /* ---------- formulário ---------- */
-  var form=$('#form'),cob=$('#f-cob');
-  function temaMuda(){var t=(form.querySelector('input[name=tema]:checked')||{}).value;cob.hidden=(t=='Quadro sob encomenda'||t=='Disponível')}
+  var form=$('#form'),obraC=$('#f-obra-c');
+  function temaMuda(){var t=(form.querySelector('input[name=tema]:checked')||{}).value;obraC.hidden=(t=='Orçamento de tattoo'||t=='Quadro sob encomenda')}
   $$('input[name=tema]',form).forEach(function(r){r.addEventListener('change',temaMuda)});
-  function preenche(tema,txt){
+  function preenche(tema,obra){
     var r=form.querySelector('input[name=tema][value="'+tema+'"]');if(r){r.checked=true;temaMuda()}
-    var id=$('#f-ideia');id.value=txt+(id.value&&id.value.indexOf(txt)<0?'\n'+id.value:'');
-    $('#form').scrollIntoView({behavior:red?'auto':'smooth',block:'start'});
+    if(obra)sel.value=obra;
+    $('#contato').scrollIntoView({behavior:red?'auto':'smooth',block:'start'});
     setTimeout(function(){$('#f-nome').focus({preventScroll:true})},700);
   }
+  $('#tt-orc').addEventListener('click',function(e){e.preventDefault();preenche('Orçamento de tattoo')});
   form.addEventListener('submit',function(e){
     e.preventDefault();
     var nome=$('#f-nome').value.trim(),er=$('#f-erro');
     if(!nome){er.hidden=false;$('#f-nome').focus();return}
     er.hidden=true;
-    var v=function(n){var el=form.querySelector('[name='+n+']:checked')||form.querySelector('[name='+n+']:not([type=radio])');return el?el.value.trim():''};
-    var tema=v('tema'),L=['Olá, Subproduto! Sou *'+nome+'* e '+(tema=='Quadro sob encomenda'?'quero encomendar um quadro.':'quero um orçamento.'),''];
-    if(tema)L.push('*O que quero:* '+tema);
-    if(!cob.hidden)L.push('*Cobertura:* '+v('cob'));
-    if(v('local'))L.push('*Local:* '+v('local'));
-    if(v('tam'))L.push('*Tamanho:* '+v('tam'));
-    if(v('disp'))L.push('*Disponibilidade:* '+v('disp'));
-    if(v('ideia'))L.push('*Ideia:* '+v('ideia'));
-    L.push('','(pedido enviado pelo site)');
+    var tema=(form.querySelector('input[name=tema]:checked')||{}).value||'',cid=$('#f-cid').value.trim(),msg=$('#f-msg').value.trim();
+    var abre={'Comprar uma obra':'tenho interesse numa obra.','Quadro sob encomenda':'quero encomendar um quadro.','Orçamento de tattoo':'quero um orçamento de tattoo.'}[tema]||'vim pelo site.';
+    var L=['Olá, Subproduto! Sou *'+nome+'*'+(cid?', de '+cid:'')+' e '+abre,''];
+    if(!obraC.hidden&&sel.value)L.push('*Obra:* '+sel.value);
+    if(msg)L.push('*Mensagem:* '+msg);
+    L.push('','(enviado pelo site)');
     window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(L.join('\n')),'_blank');
   });
   $('#f-nome').addEventListener('input',function(){if(this.value.trim())$('#f-erro').hidden=true});
 
   /* entrada */
-  $$('.sec h2,.sec .lead,.bloco,.passos li,.form,.retrato,blockquote,.mapa').forEach(rv);
+  $$('.sec h2,.sec .lead,.bloco,.passos li,.form,.retrato,blockquote').forEach(rv);
 })();
